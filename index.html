@@ -1022,7 +1022,8 @@ const PROJECTS = [
     did: [
       'Developed the health system, and am currently working on building the movement system',
       'Worked on game UI, including the Gameplay HUD, implementing tab switchers that bind to input actions and on-click button functions',
-      'Restructured the codebase to make it more orderly',
+      'Upgraded the project engine version from UE 5.3 to UE 5.8',
+      'Restructured the codebase to make it more orderly, and integrated C++ to the project',
       'Facilitate the technical calls that come to how we implement systems',
       'GitHub workflow: pull requests, leading code reviews, untangling merge conflicts',
       'Creating and assigning tasks to the programming team via a Kanban board, ensuring production stays on schedule',
@@ -1036,6 +1037,7 @@ const PROJECTS = [
     took: [
       'Became proficient with using GitHub version control',
       'Developed a strong understanding of how Unreal Engine blueprints work, including references, different types of blueprints (WBPs, BPIs, MLs, etc) and components',
+      'Learned how to use C++ and Blueprints together',
       'Recognized the importance of organization, active communication, and code reviews when it comes to leading programming and production'
     ],
     links: [
@@ -1054,14 +1056,14 @@ const PROJECTS = [
     did: [
       'Owned the WindSplineTube system and all of the wind spline mechanics',
       'Implemented the spline tube as a volume around a 3D spline: each frame the player\u2019s position is projected onto the nearest point on the curve, the spline\u2019s tangent at that point sets the direction of the wind, and a centering force pulls the player back toward the curve based on their radial distance from it',
-      'Added reversibility so the wind can flow in either direction along the spline',
-      'Added particle effects to visualize the wind current',
-      'Exposed settings like player speed and centering force in the inspector so designers can tune each tube without touching code',
+      'Added reversibility so the wind can flow in either direction along the spline, as well as visual particle effects for wind currents',
+      'Implemented pop-up obstacles and projectile obstacles which activate based on the player\u2019s vicinity to the triggers',
       'Improved the camera scripts to fix the issue of the camera clipping the ground and other objects'
     ],
     hard: [
       'Tuning the centering force to be just right. Too strong and the player loses control; too weak and the tube stops guiding them. The goal was for players to feel guided by the wind while still being able to steer and escape the tube at any time',
-      'Getting the particles to appear at the exact right rate and places according to the wind current strength and direction (this was my first time working with a particle system like this)'
+      'Getting the particles to appear at the exact right rate and places according to the wind current strength and direction (this was my first time working with a particle system like this)',
+      'Accurately calculating the obstacle\u2019s launch path toward the player as the player is moving'
     ],
     took: [
       'Deepened my understanding of Unity physics and mathematical applications in 3D games',
@@ -1487,10 +1489,11 @@ const ROLES = {
     blurb: 'I joined Fear Elements Studio over the summer as a gameplay programming intern and now I lead the programming team! I still contribute to the codebase, but the main part of my job now is keeping the programming team moving.',
     didLabel: 'What I do',
     did: [
-      'Implement gameplay system',
+      'Implement gameplay systems',
       'Design and hand out tasks for the programming team during each two week sprint (Agile/Scrum)',
       'Keep production on track, ensuring tasks are done on time',
       'Code and system documentation reviews',
+      'Manage the codebase for our project, including engine upgrades',
       'Version control, including merging all pull requests and handling merge conflicts',
       'Interviewing and onboarding new programming interns'
     ]
