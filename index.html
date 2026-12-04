@@ -1196,7 +1196,7 @@ const PROJECTS = [
     video: null,
     blurb: 'Pick a song and the RPi lights up to match its mood. A small web app searches Spotify, analyzes the song\u2019s audio, classifies its tone, and sends the result to a Raspberry Pi that changes an LED\u2019s color, all while the song starts playing directly on your Spotify app.',
     didLabel: 'How it works',
-    did: [
+    built: [
       'A Flask web app for searching songs and starting playback through the Spotify API',
       'Audio downloaded with yt-dlp and analyzed with librosa to extract its audio features',
       'A tone classifier that sorts each song into one of four moods, tested against a set of labeled songs for accuracy',
@@ -1222,8 +1222,8 @@ const PROJECTS = [
     cover: 'projects/fifo.jpg',
     video: null,
     blurb: 'A smart fridge attachment that tracks what\u2019s inside and when it expires, using sensors, barcode scanning, and computer vision, backed by a Firebase database and a React Native app. A Unity companion app gamifies eating your food before it spoils. Built with a team of 8 engineers at USC Makers across two semesters.',
-    didLabel: 'What I built',
-    did: [
+    builtLabel: 'What I built',
+    built: [
       'A Detectron2 model trained to detect containers in frame, which crops each one it finds and feeds that crop into the vision language model, so the VLM only has to identify one item at a time instead of parsing the whole fridge at once',
       'Inventory diffing between two videos, comparing the before and after so the system knows what was actually taken out of the fridge, not just what\u2019s sitting in it',
       'The training data behind the detection model, annotating images myself in Roboflow and exporting in COCO format so it learned the actual containers we were using',
@@ -1433,7 +1433,8 @@ function openSheet(p) {
         ${p.video ? `<div class="frame"><iframe src="${esc(p.video)}" title="${esc(p.title)} trailer" allowfullscreen loading="lazy"></iframe></div>` : ''}
         ${p.code ? `<p class="aside">${esc(p.code)}</p>` : ''}
         ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
-        ${blockOf(p.didLabel || 'What I built', p.did)}
+        ${blockOf(p.builtLabel || 'What I built', p.built)}
+         ${blockOf(p.didLabel || 'What I did', p.did)}
         ${blockOf('What was hard', p.hard)}
         ${blockOf('What I took away', p.took)}
         ${(p.links && p.links.length)
