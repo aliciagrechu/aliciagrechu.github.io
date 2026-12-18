@@ -146,7 +146,24 @@
      PAGES
      ============================================================ */
   .page { display: none; position: relative; z-index: 1; }
-  .page.is-open { display: block; }
+  .page.is-open { display: block; animation: pageIn 0.32s ease-out; }
+
+  /* Outgoing page fades up and out before the swap. */
+  .page.is-leaving {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.16s ease-in, transform 0.16s ease-in;
+  }
+
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page.is-open { animation: none; }
+    .page.is-leaving { transition: none; }
+  }
 
   .wrap {
     position: relative;
@@ -292,10 +309,7 @@
 
   .sticker-hint.is-done { opacity: 0; }
 
-  .hint-arrow {
-    display: block;
-    animation: hintBob 1.8s ease-in-out infinite;
-  }
+  .hint-arrow { display: block; }
 
   .hint-arrow svg {
     display: block;
@@ -308,15 +322,9 @@
     stroke-linejoin: round;
   }
 
-  @keyframes hintBob {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-5px); }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .sticker, .pop { transition: none; }
     .sticker.is-jittering { animation: none; }
-    .hint-arrow { animation: none; }
   }
 
   /* Narrow screens: stop floating, gather into a cluster. */
@@ -1643,7 +1651,7 @@ const STICKERS = [
 ];
 
 /* Which sticker gets the "click me" hint, and what it says. */
-const STICKER_HINT = { target: 'pigeon', text: 'click stickers!' };
+const STICKER_HINT = { target: 'pigeon', text: 'click a sticker!' };
 let hintEl = null;
 
 const pop = document.createElement('div');
@@ -1725,14 +1733,42 @@ window.addEventListener('resize', hidePop);
 /* ================= page switching ================= */
 const buttons = document.querySelectorAll('.cab-btn');
 
+const PAGE_LEAVE_MS = 160;   // keep in sync with .page.is-leaving transition
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let swapTimer = null;
+
+function openPage(target) {
+  document.querySelectorAll('.page').forEach(s => {
+    s.classList.remove('is-leaving');
+    s.classList.toggle('is-open', s.id === target);
+  });
+  window.scrollTo(0, 0);
+}
+
 function show(name) {
-  const target = document.getElementById(name) ? name : 'home';
-  document.querySelectorAll('.page').forEach(s => s.classList.toggle('is-open', s.id === target));
+  let target = 'home';
+  if (document.getElementById(name)) target = name;
+
   buttons.forEach(b => b.classList.toggle('is-on', b.dataset.page === target));
   try {
     if (location.hash.slice(1) !== target) history.replaceState(null, '', '#' + target);
   } catch (e) { /* sandboxed preview: no real URL to write to */ }
-  window.scrollTo(0, 0);
+
+  const current = document.querySelector('.page.is-open');
+  clearTimeout(swapTimer);
+  if (current && current.id === target) {
+    // Already there (or clicked back before the swap finished): stay put.
+    current.classList.remove('is-leaving');
+    return;
+  }
+
+  hidePop();
+  if (!current || reduceMotion.matches) {
+    openPage(target);
+    return;
+  }
+  current.classList.add('is-leaving');
+  swapTimer = setTimeout(() => openPage(target), PAGE_LEAVE_MS);
 }
 
 buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.page)));
