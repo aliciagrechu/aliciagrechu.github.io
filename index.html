@@ -270,9 +270,53 @@
 
   .pop p { font-size: 0.87rem; line-height: 1.55; color: #5a4f6b; }
 
+  /* "click a sticker!" hint: faint arrow + note under one sticker.
+     Fades away after the first sticker click. */
+  .sticker-hint {
+    position: absolute;
+    width: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--ink-soft);
+    opacity: 0.55;
+    font-family: var(--body);
+    font-style: italic;
+    font-size: 0.92rem;
+    line-height: 1.2;
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .sticker-hint.is-done { opacity: 0; }
+
+  .hint-arrow {
+    display: block;
+    animation: hintBob 1.8s ease-in-out infinite;
+  }
+
+  .hint-arrow svg {
+    display: block;
+    width: 34px;
+    height: 42px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @keyframes hintBob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .sticker, .pop { transition: none; }
     .sticker.is-jittering { animation: none; }
+    .hint-arrow { animation: none; }
   }
 
   /* Narrow screens: stop floating, gather into a cluster. */
@@ -287,6 +331,16 @@
       margin: clamp(36px, 6vw, 56px) 0 0;
     }
     .sticker { position: static; }
+
+    /* In the cluster, the hint sits above it and points down. */
+    .sticker-hint {
+      position: static;
+      order: -1;
+      flex-basis: 100%;
+      width: auto;
+      flex-direction: column-reverse;
+    }
+    .hint-arrow svg { transform: rotate(180deg); }
   }
 
   @media (max-width: 480px) {
@@ -1588,6 +1642,10 @@ const STICKERS = [
     svg:'<path d="M8 21h8"/><path d="M9.6 21V9.2h4.8V21"/><path d="M10.6 9.2V6.6h2.8v2.6"/><line x1="12" y1="6.6" x2="12" y2="2.6"/><path d="M8 21v-3.2h8V21"/><line x1="10.2" y1="12.4" x2="13.8" y2="12.4"/>' }
 ];
 
+/* Which sticker gets the "click me" hint, and what it says. */
+const STICKER_HINT = { target: 'pigeon', text: 'click a sticker!' };
+let hintEl = null;
+
 const pop = document.createElement('div');
 pop.className = 'pop';
 document.body.appendChild(pop);
@@ -1634,9 +1692,29 @@ STICKERS.forEach(st => {
     void b.offsetWidth;
     b.classList.add('is-jittering');
     if (popFor === b) hidePop(); else showPop(b, st);
+    if (hintEl) hintEl.classList.add('is-done');
   });
   b.addEventListener('animationend', () => b.classList.remove('is-jittering'));
   host.appendChild(b);
+
+  if (st.id === STICKER_HINT.target) {
+    hintEl = document.createElement('div');
+    hintEl.className = 'sticker-hint';
+    hintEl.setAttribute('aria-hidden', 'true');
+    // Sit just below the sticker, centered under it (120px hint, 96px sticker).
+    hintEl.style.top = `calc(${st.y} + 104px)`;
+    if (st.rx) {
+      hintEl.style.right = `calc(${st.rx} - 12px)`;
+    } else {
+      hintEl.style.left = `calc(${st.x} - 12px)`;
+    }
+    hintEl.innerHTML =
+      '<span class="hint-arrow"><svg viewBox="0 0 34 42">' +
+      '<path d="M20 40C8 32 9 16 17 4"/><path d="M10 9l7-6 5 8"/>' +
+      '</svg></span>' +
+      `<span>${STICKER_HINT.text}</span>`;
+    host.appendChild(hintEl);
+  }
 });
 
 document.addEventListener('click', hidePop);
