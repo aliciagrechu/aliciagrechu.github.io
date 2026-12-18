@@ -596,12 +596,19 @@
     overflow: hidden;
     font: inherit;
     color: inherit;
-    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.12s ease;
   }
 
+  /* Hover outlines the tile in its category color (set per tile as --accent). */
   .tile:hover, .tile:focus-visible {
     transform: translate(3px, 3px);
-    box-shadow: 4px 4px 0 var(--ink);
+    border-color: var(--accent, var(--ink));
+    box-shadow: 4px 4px 0 var(--accent, var(--ink));
+  }
+
+  .tile:hover .tile-art,
+  .tile:focus-visible .tile-art {
+    border-bottom-color: var(--accent, var(--ink));
   }
 
   .tile:active {
@@ -688,8 +695,11 @@
   .tile.is-locked:hover,
   .tile.is-locked:active {
     transform: none;
+    border-color: var(--ink);
     box-shadow: var(--shadow-lg);
   }
+
+  .tile.is-locked:hover .tile-art { border-bottom-color: var(--ink); }
 
   /* ============================================================
      DETAIL OVERLAY
@@ -1385,6 +1395,7 @@ ORDER.forEach(({ host, items }) => items.forEach(p => {
   const el = document.createElement('button');
   el.type = 'button';
   el.className = 'tile' + (p.locked ? ' is-locked' : '');
+  el.style.setProperty('--accent', BAND[p.kind]);
   if (p.locked) el.setAttribute('aria-disabled', 'true');
   el.innerHTML = `
     <span class="tile-band" style="background:${BAND[p.kind]}"></span>
